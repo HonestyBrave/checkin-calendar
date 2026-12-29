@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打卡日历 · 设计方案 V2</title>
+<style>
+  :root {
+    --bg: #F3F7F4;
+    --card: #FFFFFF;
+    --ink: #14231B;
+    --sub: #6B7C72;
+    --muted: #93A29A;
+    --line: #E4EEE8;
+    --green: #17B871;
+    --green-deep: #0E7A4B;
+    --tint: #E8F8EF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 44px 24px 72px; }
+
+  /* hero */
+  .hero {
+    display: flex; align-items: center; gap: 26px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #EDFBF3 100%);
+    border: 1px solid var(--line);
+    border-radius: 32px;
+    padding: 30px 34px;
+    box-shadow: 0 16px 40px rgba(20, 60, 40, .07);
+  }
+  .hero img {
+    width: 118px; height: 118px; border-radius: 28px;
+    box-shadow: 0 14px 30px rgba(14, 159, 98, .32);
+    flex-shrink: 0;
+  }
+  .hero .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--green-deep);
+    background: var(--tint); padding: 4px 12px; border-radius: 999px; letter-spacing: .5px;
+  }
+  .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; margin: 10px 0 6px; }
+  .hero p { font-size: 14.5px; color: var(--sub); max-width: 640px; }
+
+  /* 新增速览 */
+  .new-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .new-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px 20px; box-shadow: 0 8px 22px rgba(20, 60, 40, .05);
+  }
+  .new-card .n-tag {
+    display: inline-block; font-size: 11px; font-weight: 800; color: var(--green-deep);
+    background: var(--tint); border-radius: 999px; padding: 3px 9px;
+  }
+  .new-card h3 { font-size: 16px; font-weight: 800; margin: 8px 0 4px; }
+  .new-card p { font-size: 13px; color: var(--sub); }
+
+  /* 说明卡片 */
+  .callout {
+    margin-top: 22px; padding: 20px 24px; border-radius: 22px;
+    background: #FFF8E9; border: 1px solid #F6E3B8; color: #5C4815;
+    font-size: 14px;
+  }
+  .callout b { color: #3F3008; }
+  .callout ul { margin: 8px 0 0 20px; }
+  .callout li { margin: 3px 0; }
+  .callout code, .panel code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+    background: rgba(92, 72, 21, .08); padding: 1px 6px; border-radius: 6px;
+  }
+  .panel code { background: #EEF4F0; color: #2F5546; }
+
+  h2.sec {
+    font-size: 21px; font-weight: 800; letter-spacing: -.3px;
+    margin: 44px 0 16px; display: flex; align-items: center; gap: 10px;
+  }
+  h2.sec::before {
+    content: ""; width: 6px; height: 22px; border-radius: 4px;
+    background: linear-gradient(180deg, #3DDC97, #12A863);
+  }
+  h3.sub { font-size: 16px; font-weight: 800; margin: 0 0 10px; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 26px; padding: 26px 28px;
+    box-shadow: 0 10px 28px rgba(20, 60, 40, .05);
+  }
+  .panel + .panel { margin-top: 16px; }
+  .panel p { font-size: 14px; color: var(--sub); }
+  .panel p + p { margin-top: 8px; }
+  .panel p b { color: var(--ink); }
+
+  /* 交互结论 */
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .vcard {
+    border-radius: 18px; padding: 16px 18px; border: 1.5px solid var(--line);
+    background: #FBFDFC; font-size: 13.5px; color: var(--sub);
+  }
+  .vcard .vt { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .vcard.best { border-color: #9CE7C2; background: #F1FBF6; }
+  .vcard.best .vt { color: var(--green-deep); }
+  .vcard .pill-badge {
+    display: inline-block; font-size: 11px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #2FD48C, #12A863);
+    border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: 1px;
+  }
+
+  /* 屏幕展示 */
+  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .screens.three { grid-template-columns: repeat(3, 1fr); max-width: 760px; }
+  .shot { text-align: center; }
+  .shot img {
+    width: 100%; border-radius: 26px; display: block;
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 36px rgba(20, 60, 40, .12);
+  }
+  .shot .cap { margin-top: 12px; }
+  .shot .cap b { display: block; font-size: 14.5px; }
+  .shot .cap span { font-size: 12px; color: var(--muted); }
+
+  /* 倒计时特写 */
+  .zoom-wrap { text-align: center; margin-bottom: 18px; }
+  .zoom-wrap img {
+    width: min(100%, 660px); border-radius: 24px;
+    box-shadow: 0 14px 34px rgba(13, 59, 42, .20);
+  }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; margin-top: 4px; }
+  .feat li {
+    list-style: none; display: flex; gap: 9px; padding: 6px 0;
+    font-size: 13.5px; color: var(--sub);
+  }
+  .feat li::before { content: "•"; color: var(--green); font-weight: 800; }
+  .feat li b { color: var(--ink); }
+
+  /* 对比表 */
+  .cmp { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  .cmp th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .cmp td { padding: 11px 10px; border-bottom: 1px dashed #EAF1EC; vertical-align: top; color: var(--sub); }
+  .cmp td:first-child { color: var(--ink); font-weight: 700; min-width: 130px; }
+  .cmp tr:last-child td { border-bottom: none; }
+  .cmp .yes { color: #0E7A4B; font-weight: 700; white-space: nowrap; }
+  .cmp .opt { color: #B4771B; font-weight: 700; white-space: nowrap; }
+  .cmp .no { color: #A3B0A9; font-weight: 700; white-space: nowrap; }
+
+  /* 流程图 */
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .flow .fbox { background: #FBFDFC; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+  .flow .fbox h4 { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; }
+  .flow ol { padding-left: 20px; font-size: 13px; color: var(--sub); }
+  .flow ol li { margin: 5px 0; }
+  .flow ol li b { color: var(--ink); }
+
+  pre.schema, pre.tree {
+    margin-top: 14px; background: #10201A; color: #CFF3E0;
+    border-radius: 16px; padding: 16px 18px; font-size: 12.5px; line-height: 1.7;
+    font-family: ui-monospace, Consolas, monospace; overflow: auto;
+  }
+  pre.schema .key, pre.tree .k { color: #7FE0B4; }
+  pre.schema .str { color: #F3D08A; }
+  pre.tree .c { color: #7E9C8B; }
+
+  /* 图标区 */
+  .icon-demo { display: flex; align-items: center; gap: 34px; flex-wrap: wrap; }
+  .icon-big { width: 188px; height: 188px; border-radius: 42px; display: block; box-shadow: 0 20px 44px rgba(14, 159, 98, .34); }
+  .icon-sizes { display: flex; align-items: flex-end; gap: 20px; }
+  .icon-sizes .s { text-align: center; }
+  .icon-sizes img { display: block; box-shadow: 0 8px 18px rgba(14, 159, 98, .26); }
+  .icon-sizes .l { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .icon-desc { flex: 1; min-width: 240px; }
+  .icon-desc .k { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+  .icon-desc p { font-size: 13.5px; color: var(--sub); }
+  .dots { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .dots span { font-size: 12px; font-weight: 600; color: var(--green-deep); background: var(--tint); border-radius: 999px; padding: 4px 11px; }
+
+  /* 色板 */
+  .sw-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .sw { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--sub); }
+  .sw i { width: 30px; height: 30px; border-radius: 10px; display: block; border: 1px solid rgba(0,0,0,.05); }
+
+  /* 清单 */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .list { font-size: 13.5px; color: var(--sub); }
+  .list li { list-style: none; display: flex; gap: 9px; padding: 6px 0; border-bottom: 1px dashed #EAF1EC; }
+  .list li:last-child { border-bottom: none; }
+  .list li::before { content: "✓"; color: var(--green); font-weight: 800; flex-shrink: 0; }
+  .list.no li::before { content: "—"; color: #C2CEC7; }
+
+  .steps { counter-reset: st; }
+  .steps li {
+    list-style: none; counter-increment: st; position: relative;
+    padding: 10px 0 10px 44px; font-size: 14px; color: var(--sub);
+    border-bottom: 1px dashed #EAF1EC;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 0; top: 9px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--tint); color: var(--green-deep);
+    font-size: 12.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li b { color: var(--ink); }
+
+  .foot { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 44px; }
+
+  @media (max-width: 860px) {
+    .screens, .screens.three { grid-template-columns: repeat(2, 1fr); }
+    .verdict, .cols, .flow, .new-grid, .feat { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; text-align: center; }
+    .hero p { margin: 0 auto; }
+  }
+  @media (max-width: 480px) {
+    .screens, .screens.three { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    .wrap { padding: 10px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <img src="icon.png" alt="应用图标">
+    <div>
+      <span class="tag">设计方案 · V2.1 · 2026.12.27</span>
+      <h1>打卡日历</h1>
+      <p>打开就是日历，一键记录今天完成的事，完成的那天显示一个绿色 ✓。V2 新增：今日倒计时、邮箱备份与一键恢复、GitHub 开源工程规划。</p>
+    </div>
+  </div>
+
+  <!-- 本次新增速览 -->
+  <div class="new-grid">
+    <div class="new-card">
+      <span class="n-tag">新增 ①</span>
+      <h3>今日倒计时</h3>
+      <p>首页标题下方一条倒计时卡：距离今天结束还剩几时几分几秒；进度条「已过为空、未过填色」，背景色可在 6 种预设或自定义颜色里自己选。</p>
+    </div>
+    <div class="new-card">
+      <span class="n-tag">新增 ②</span>
+      <h3>邮箱备份 + 邮件恢复</h3>
+      <p>把数据压缩成一串"备份码"写进邮件发给自己；重装后把邮件里的备份码粘贴回来（或点邮件里的一键恢复链接）即可完整还原。</p>
+    </div>
+    <div class="new-card">
+      <span class="n-tag">新增 ③</span>
+      <h3>可开源到 GitHub</h3>
+      <p>Vite + TypeScript 原生实现、零运行时依赖，带单元测试、MIT 协议、GitHub Actions 自动部署到 Pages。</p>
+    </div>
+  </div>
+
+  <!-- 重要说明 -->
+  <div class="callout">
+    <b>平台路线不变：iPhone 17e 用 PWA。</b>Safari 打开 → 分享 →「添加到主屏幕」，桌面出现独立图标，全屏离线运行，数据存本机 localStorage。本次新增能力对 PWA 全部适用，不需要服务器、不需要开发者账号；你在个人手机上用，也正好符合"不上架 App Store"的定位。开源后别人也能直接部署到自己的 GitHub Pages 或电脑上使用。
+  </div>
+
+  <!-- 交互结论（沿用 V1） -->
+  <h2 class="sec">交互结论（沿用 V1）：日期上直接显示 ✓ 为主，计划列表下钻为辅</h2>
+  <div class="verdict">
+    <div class="vcard">
+      <div class="vt">A. 界面日期上直接显示 ✓</div>
+      打开 App 首屏就是月历，哪天完成一眼看到；今天要做的计划就排在日历下方，点一下圆圈就变绿色 ✓。
+    </div>
+    <div class="vcard best">
+      <div class="vt">B. 计划列表 → 点开看该计划的日历 <span class="pill-badge">两者都要</span></div>
+      首页月历看「整体坚持情况」，底部「计划」Tab 里每个计划都有一张自己的打卡日历，可以单独回看某一项。
+    </div>
+  </div>
+  <div class="panel">
+    <p>打卡动作每天只发生一次，动线必须最短：<b>打开 App → 一眼看到倒计时和月历 → 点一下今日计划完成</b>。月历上完成的日期直接显示绿色 ✓（全部完成 ✓、部分完成一个绿点），点任意日期可展开当天完成明细。计划详情页看单项的月历与连续天数。</p>
+  </div>
+
+  <!-- 界面预览：核心 4 屏 -->
+  <h2 class="sec">界面预览 · 核心 4 屏</h2>
+  <div class="screens">
+    <div class="shot">
+      <img src="screen1.png" alt="首页">
+      <div class="cap"><b>① 今天（首页 · V2）</b><span>倒计时 + 月历 + 今日计划打卡</span></div>
+    </div>
+    <div class="shot">
+      <img src="screen2.png" alt="我的计划">
+      <div class="cap"><b>② 我的计划</b><span>计划列表 · 近 7 天速览</span></div>
+    </div>
+    <div class="shot">
+      <img src="screen3.png" alt="计划详情">
+      <div class="cap"><b>③ 计划详情</b><span>单项打卡日历 + 统计</span></div>
+    </div>
+    <div class="shot">
+      <img src="screen4.png" alt="新建计划">
+      <div class="cap"><b>④ 新建计划</b><span>名称 / 18 个常用图标 / 频率 / 主题色</span></div>
+    </div>
+  </div>
+
+  <!-- 新增 ① 倒计时 -->
+  <h2 class="sec">新增 ① 今日倒计时：让人一看就知道要珍惜时间</h2>
+  <div class="zoom-wrap"><img src="countdown-detail.png" alt="今日倒计时卡片特写"></div>
+  <div class="panel">
+    <h3 class="sub">设计思路</h3>
+    <ul class="feat">
+      <li><b>位置：</b>标题下方、月历上方，首屏第一眼就能看到；不打断"看日历 → 打卡"的主流程。</li>
+      <li><b>视觉：</b>默认是全页唯一的深色卡片（墨绿渐变 #182C23 → #0D3B2A）+ 发光数字，和下方明亮的绿色 ✓ 形成对比，有"时间在流逝"的紧迫感但不压抑。</li>
+      <li><b>进度条（按你的要求反过来）：</b>从左到右代表 00:00 → 24:00——<b>已经过去的部分是空的</b>（只留极淡的轨道底线），<b>还没过的时间用实色填在右侧</b>；越临近午夜实色越短，一眼看出"今天还剩多少"。</li>
+      <li><b>内容：</b>大号等宽数字「距离今天结束 11:28:36」，每秒跳动；下方文案"今天已过 52% · 还剩 48%"。</li>
+      <li><b>背景可自定义：</b>「我的 → 倒计时卡片背景」提供 6 种深色预设（墨绿 / 深海蓝 / 曜石黑 / 暗夜紫 / 暖咖 / 酒红）+ 任意取色的自定义颜色，顶部实时预览；进度条与文字颜色随所选背景自动适配，选完即保存到本机。</li>
+      <li><b>算法：</b>按手机本地时间算到当日 24:00 的剩余秒数；到 00:00 自动归零并切到新的一天；从后台/锁屏回来时用 <code>visibilitychange</code> 立即校正，避免定时器漂移。</li>
+      <li><b>性能：</b>只更新数字文本节点（每秒 1 次），不触发整页重绘；页面不可见时暂停计时器，省电。</li>
+      <li><b>克制：</b>不做弹窗/声音等强打扰；后续可在"我的"里加一个"显示倒计时"开关（默认开）。</li>
+    </ul>
+  </div>
+  <div class="shot" style="max-width:280px; margin:20px auto 0;">
+    <img src="screen8.png" alt="倒计时背景设置">
+    <div class="cap"><b>⑧ 倒计时背景设置</b><span>6 种预设 + 自定义取色 · 顶部实时预览</span></div>
+  </div>
+
+  <!-- 新增 ② 备份 -->
+  <h2 class="sec">新增 ② 数据备份到邮箱：可行，方案如下</h2>
+  <div class="panel">
+    <h3 class="sub">先说结论</h3>
+    <p><b>你的想法可行，且不需要服务器。</b>但要分清一件事：纯网页应用（PWA）不能直接连邮箱服务器发信，也不能把邮箱密码写进前端代码。所以"发到邮箱"有三条路，我按体验和成本排了序，<b>V1 采用"调起系统邮件 App 发草稿（mailto）"作为默认 + "导出文件"作为兜底</b>，并预留"第三方服务自动发送"作为可选增强。</p>
+    <table class="cmp">
+      <thead>
+        <tr><th>路线</th><th>怎么工作</th><th>你的操作</th><th>配置成本</th><th>结论</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>① mailto 调起邮件 App</td>
+          <td>App 生成收件人、主题、正文（含压缩备份码），调起 iPhone 系统邮件 App 的写邮件界面</td>
+          <td>点「备份到邮箱」→ 邮件已填好 → 点「发送」</td>
+          <td>零（只需填一次备份邮箱）</td>
+          <td class="yes">✅ V1 默认</td>
+        </tr>
+        <tr>
+          <td>② 导出 .json 文件</td>
+          <td>通过系统分享面板把备份文件发到任意邮箱 / 存 iCloud 文件 / 存微信收藏</td>
+          <td>点「导出文件」→ 选邮件或其他 App</td>
+          <td>零</td>
+          <td class="yes">✅ V1 兜底</td>
+        </tr>
+        <tr>
+          <td>③ EmailJS 等自动发送</td>
+          <td>前端调用第三方发信 API，不跳邮件 App，点一下就直接发到你的邮箱</td>
+          <td>点「备份到邮箱」→ 直接发送成功</td>
+          <td>需自己注册免费账号，填 3 个 key（免费 200 封/月）</td>
+          <td class="opt">⭕ V2 可选</td>
+        </tr>
+        <tr>
+          <td>④ 自建后端发信</td>
+          <td>Cloudflare Worker + Resend 等代发邮件</td>
+          <td>全自动</td>
+          <td>需部署、域名、API key，个人自用过重</td>
+          <td class="no">❌ 不做</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 流程 -->
+  <div class="flow">
+    <div class="fbox">
+      <h4>📤 备份流程（3 步）</h4>
+      <ol>
+        <li>「我的」里填好<b>备份邮箱</b>（只存本机，填一次）。</li>
+        <li>点<b>「备份到邮箱」</b>：App 把计划 + 打卡记录压成备份码，自动调起系统邮件 App，收件人 / 主题 / 正文全部填好。</li>
+        <li>点一次<b>「发送」</b>，邮件就躺在你的邮箱里了；返回 App 自动记下"上次备份：今天 21:40"。</li>
+      </ol>
+    </div>
+    <div class="fbox">
+      <h4>📥 恢复流程（卸载重装后）</h4>
+      <ol>
+        <li>重装后打开 App →「我的」→<b>「从备份码 / 邮件恢复」</b>。</li>
+        <li>打开邮箱里那封备份邮件：<b>长按复制备份码 → 切回 App 点「粘贴」</b>；或直接<b>点邮件里的「一键恢复链接」</b>，App 自动打开并识别。</li>
+        <li>看到"识别到 1 份有效备份"预览后，选<b>覆盖导入</b>或<b>合并导入</b> → 点「恢复数据」，所有计划和 ✓ 立即回来。</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 备份 3 屏 -->
+  <h2 class="sec" style="margin-top:30px;">备份与恢复 · 3 屏样张</h2>
+  <div class="screens three">
+    <div class="shot">
+      <img src="screen5.png" alt="我的 · 数据备份">
+      <div class="cap"><b>⑤ 我的 · 数据备份</b><span>备份邮箱 / 备份到邮箱 / 恢复入口</span></div>
+    </div>
+    <div class="shot">
+      <img src="screen6.png" alt="数据恢复">
+      <div class="cap"><b>⑥ 数据恢复</b><span>粘贴备份码 → 预览 → 覆盖/合并导入</span></div>
+    </div>
+    <div class="shot">
+      <img src="screen7.png" alt="备份邮件">
+      <div class="cap"><b>⑦ 备份邮件样张</b><span>收件人已填好，正文含备份码与恢复链接</span></div>
+    </div>
+  </div>
+
+  <!-- 备份技术细节 -->
+  <h2 class="sec">备份码与邮件内容设计</h2>
+  <div class="panel">
+    <h3 class="sub">邮件里到底装了什么</h3>
+<pre class="schema">收件人：me@example.com            <span style="color:#6D8A7C">// 你在「我的」里填的备份邮箱</span>
+主题：  【打卡日历】数据备份 2026-12-27
+正文：
+  打卡日历 · 数据备份
+  备份时间：2026-12-27 21:40
+  内容：3 个计划 · 42 条打卡记录
+  统计：连续打卡 6 天 · 累计完成 42 次
+  —— 备份码（请完整复制）——
+  <span class="str">RJ1:eJzN7X1n9kQ2sV0v8bP3tK1mQx7Yw4cH5rA2dF…</span>     <span style="color:#6D8A7C">// 约 0.6–2 KB</span>
+  —— 一键恢复链接 ——
+  <span class="str">https://you.github.io/checkin/#import=RJ1:eJzN7X1n…</span></pre>
+    <p style="margin-top:14px;"><b>编码格式：</b><code>RJ1:</code> 前缀 + 备份 JSON（<code>{v, at, plans, checkins}</code>）→ UTF-8 → <code>deflate-raw</code> 压缩（浏览器原生 <code>CompressionStream</code>，iOS Safari 16.4+ 支持；不支持时自动降级为不压缩的 <code>RJ0:</code> 前缀）→ base64url。解压后还会用 <code>v</code> 版本号 + 结构校验，校验不过直接提示"备份码不完整"。</p>
+    <p><b>体积估算：</b>1 个计划记满 1 年约 365 条日期，JSON ≈ 3–4 KB，压缩后 ≈ 0.6–1 KB；就算 10 个计划记 5 年也只有约 10 KB，放进邮件正文和链接毫无压力。</p>
+    <p><b>一键恢复链接：</b>备份码同时拼进站点地址的 <code>#import=</code> 里。在邮件里点这个链接会直接用浏览器打开 App，自动读出备份码并跳到"数据恢复"的确认预览页——从头到尾不用复制粘贴。链接过长或邮件客户端截断时，始终可以用上面的备份码文本兜底。</p>
+    <p><b>隐私：</b>备份里只有计划名称、emoji、颜色、打卡日期，<b>不含账号、手机号、设备号</b>；邮件只从你的手机发给你自己的邮箱，不经过任何中间服务器。</p>
+  </div>
+
+  <div class="callout" style="background:#F1FBF6; border-color:#B5E9CE; color:#1D4B36;">
+    <b>使用前需要知道的几个边界（都已设计了对策）：</b>
+    <ul>
+      <li><b>mailto 打开的是"草稿"</b>，需要你手动点一下「发送」——这是 iOS 的安全限制，不是缺陷；好处是不会在你不注意时乱发邮件。</li>
+      <li><b>如果你删了系统「邮件」App</b>（比如只用 QQ 邮箱 / 网易邮箱 App）：mailto 可能没有反应 → 已提供「复制备份内容」按钮，一键复制"收件人 + 主题 + 正文"，你打开任意邮箱 App 粘贴发送即可；或者用「导出 .json 文件」走系统分享面板。</li>
+      <li><b>本机数据可能被清</b>：卸载主屏幕图标 / 清除 Safari 网站数据 / 系统回收存储都会清掉 localStorage → 所以做「备份提醒」：超过 14 天没备份，「我的」Tab 显示小红点，首页出现一条轻提示；备份后自动消失。</li>
+      <li><b>历史版本</b>：每封备份邮件的主题都带日期，邮箱里天然保留多份历史备份，想回到哪天的状态都能找回。</li>
+      <li><b>误操作保护</b>：覆盖导入前必须再确认一次；合并导入按"计划 id + 日期"去重，不会产生重复打卡。</li>
+      <li><b>想要"点一下直接自动发出"</b>：选 EmailJS（V2 可选），首次配置约 3 分钟，key 存本机；不配置也不影响 V1 的 mailto 流程。</li>
+    </ul>
+  </div>
+
+  <!-- 新增 ③ 开源规划 -->
+  <h2 class="sec">新增 ③ GitHub 开源工程规划</h2>
+  <div class="panel">
+    <h3 class="sub">仓库结构（一屏看懂）</h3>
+<pre class="tree">checkin-calendar/
+├─ README.md                  <span class="c"># 简介 / 截图 / 在线体验 / 安装到 iPhone 步骤 / 开发指南</span>
+├─ LICENSE                    <span class="c"># MIT</span>
+├─ package.json               <span class="c"># scripts: dev / build / test / lint / typecheck / deploy</span>
+├─ vite.config.ts             <span class="c"># Vite + PWA 插件（manifest + 离线缓存）</span>
+├─ tsconfig.json · eslint.config.js · .prettierrc
+├─ index.html                 <span class="c"># 唯一入口，挂载 #app</span>
+├─ public/
+│  ├─ icons/                  <span class="c"># icon-192 / icon-512 / maskable-512 / apple-touch-icon</span>
+│  └─ favicon.svg
+├─ src/
+│  ├─ main.ts                 <span class="c"># 启动、路由（hash 路由：#/today #/plans #/me #/restore）</span>
+│  ├─ styles/                 <span class="c"># tokens.css（配色圆角）· base.css · components.css</span>
+│  ├─ core/                   <span class="c"># 纯逻辑，全部可单测</span>
+│  │  ├─ store.ts             <span class="c"># state + localStorage 读写 + 订阅</span>
+│  │  ├─ date.ts              <span class="c"># 本地日期 key(YYYY-MM-DD)、月历网格、今天进度</span>
+│  │  ├─ stats.ts             <span class="c"># 连续天数 / 本月 / 累计 / 日状态(全部|部分|无)</span>
+│  │  ├─ backup.ts            <span class="c"># 备份码编解码(RJ1/RJ0)、校验、合并去重</span>
+│  │  └─ email.ts             <span class="c"># 生成 mailto 草稿 / 邮件正文 / 恢复链接</span>
+│  ├─ ui/                     <span class="c"># 视图与组件</span>
+│  │  ├─ pages/               <span class="c"># today · plans · planDetail · createPlan · me · restore</span>
+│  │  └─ components/          <span class="c"># countdown · monthCalendar · taskItem · planCard · sheet · toast</span>
+│  └─ sw.ts                   <span class="c"># Service Worker（离线缓存）</span>
+├─ tests/                     <span class="c"># Vitest：date / stats / backup 编解码与合并 / email 正文</span>
+├─ docs/
+│  ├─ design/                 <span class="c"># 本次设计稿（proposal.html + 样图）</span>
+│  └─ BACKUP.md               <span class="c"># 备份机制说明（含 EmailJS 可选配置步骤）</span>
+└─ .github/
+   ├─ workflows/deploy.yml    <span class="c"># push main → test → build → 部署 GitHub Pages</span>
+   ├─ workflows/ci.yml        <span class="c"># PR：typecheck + lint + test</span>
+   └─ ISSUE_TEMPLATE/</pre>
+    <ul class="feat" style="margin-top:14px;">
+      <li><b>技术栈：</b>Vite + TypeScript，原生 DOM 无 UI 框架，运行时零第三方依赖（备份压缩用浏览器原生 CompressionStream）。</li>
+      <li><b>PWA：</b>vite-plugin-pwa 生成 manifest 与 Service Worker，装到主屏幕后离线可用，Resources 全部本地缓存。</li>
+      <li><b>测试：</b>Vitest 覆盖纯逻辑——连续天数计算、月历网格（跨年/闰年）、备份码往返编解码、合并去重、mailto 文本生成。</li>
+      <li><b>部署：</b>GitHub Actions 在 push 到 main 后自动测试并发布到 GitHub Pages；仓库设置里开启 Pages → Source: GitHub Actions 即可，别人 fork 后也能一键拥有自己的线上地址。</li>
+      <li><b>规范：</b>ESLint + Prettier；Conventional Commits（feat/fix/docs/…）；main 保护分支；README 顶部放 4 张样图 + 在线体验链接 + "添加到主屏幕"图文步骤。</li>
+      <li><b>许可：</b>MIT，欢迎 fork 和提 PR；设计稿（design/）一并入库，Git 历史能看到从设计到实现的过程。</li>
+    </ul>
+  </div>
+
+  <!-- 图标 -->
+  <h2 class="sec">应用图标（沿用 V1）</h2>
+  <div class="panel icon-demo">
+    <img class="icon-big" src="icon.png" alt="应用图标大图">
+    <div class="icon-desc">
+      <div class="k">绿色渐变 + 白色进度环 + 对勾</div>
+      <p>背景是带高光的薄荷绿渐变，白色圆环象征"又完成一天"，中间的对勾就是打卡本身。纯图形无文字，缩到 40px 依然能认出是"完成打卡"。</p>
+      <div class="dots">
+        <span>#4BE6A6 → #0E9F62 渐变</span>
+        <span>白色对勾 #FFFFFF</span>
+        <span>1024×1024 原图</span>
+        <span>iOS 自动切圆角</span>
+      </div>
+      <div class="icon-sizes" style="margin-top:18px;">
+        <div class="s"><img src="icon.png" width="96" height="96" style="border-radius:22px;" alt="96"><div class="l">96px 桌面</div></div>
+        <div class="s"><img src="icon.png" width="60" height="60" style="border-radius:14px;" alt="60"><div class="l">60px 通知</div></div>
+        <div class="s"><img src="icon.png" width="40" height="40" style="border-radius:10px;" alt="40"><div class="l">40px 搜索</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 视觉规范 -->
+  <h2 class="sec">视觉规范</h2>
+  <div class="panel">
+    <div class="sw-row">
+      <div class="sw"><i style="background:#17B871"></i>主绿 #17B871</div>
+      <div class="sw"><i style="background:#E8F8EF"></i>浅绿底 #E8F8EF</div>
+      <div class="sw"><i style="background:#F3F7F4"></i>页面底 #F3F7F4</div>
+      <div class="sw"><i style="background:#14231B"></i>正文 #14231B</div>
+      <div class="sw"><i style="background:#182C23"></i>倒计时深色 #182C23</div>
+      <div class="sw"><i style="background:#93A29A"></i>次要 #93A29A</div>
+      <div class="sw"><i style="background:#E4EEE8"></i>描边 #E4EEE8</div>
+    </div>
+    <p style="margin-top:16px;">卡片圆角 22–26px，圆形按钮 / 日期 32–44px，字体 PingFang SC（系统默认），标题 30px 加粗，正文 14–15px。整体只用一种主色（绿）+ 中性灰白，唯一例外是倒计时卡片的深色背景（默认墨绿，也可自选其他深色或自定义颜色），用来制造"时间紧迫"的视觉焦点；每个计划可选自己的主题色只影响它的小图标底色。底部导航为三项：今天 / 计划 / 我的。</p>
+  </div>
+
+  <!-- 功能范围 -->
+  <h2 class="sec">V1 功能范围（更新）</h2>
+  <div class="cols">
+    <div class="panel">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">✅ V1 就做</div>
+      <ul class="list">
+        <li>首页月历：左右切月、回到今天、绿色 ✓ 标记</li>
+        <li>今日计划：点一下打卡，再点取消（带轻微动画）</li>
+        <li><b>今日倒计时</b>：时:分:秒，每秒跳动、午夜归零、回前台校正；进度条「已过为空、未过填色」</li>
+        <li><b>倒计时背景自定义</b>：6 种深色预设 + 任意取色，实时预览，文字与进度条自动适配</li>
+        <li>计划管理：新增 / 编辑 / 删除，emoji 图标（18 个常用）+ 主题色 + 重复频率（每天 / 工作日）</li>
+        <li>计划详情：该计划月历、连续 / 本月 / 累计天数；点日期看明细</li>
+        <li><b>填备份邮箱 →「备份到邮箱」</b>（mailto 调起系统邮件，正文含备份码 + 恢复链接）</li>
+        <li><b>「复制备份内容」「导出 .json」「导出后从文件恢复」</b>兜底</li>
+        <li><b>数据恢复页</b>：粘贴 / 链接自动识别 → 预览 → 覆盖或合并导入</li>
+        <li><b>备份提醒</b>：超过 14 天未备份在「我的」显示红点</li>
+        <li>数据本机 localStorage 自动保存；可添加到主屏幕、离线打开</li>
+        <li>开源工程：目录结构 / README / MIT / 测试 / Actions 自动部署</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">⏳ 先不做（以后可加）</div>
+      <ul class="list no">
+        <li>EmailJS 自动发送（V2 可选，需自己注册免费 key）</li>
+        <li>备份码口令加密（给多设备/公开仓库用户）</li>
+        <li>账号登录 / 云同步 / 多设备合并</li>
+        <li>定时提醒推送（iOS 对网页推送限制多，需原生才稳）</li>
+        <li>深色模式（先保证浅色精致）</li>
+        <li>月度热力图、成就徽章、补打卡</li>
+        <li>分享 / 生成打卡长图</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 数据结构 -->
+  <h2 class="sec">数据结构（更新）</h2>
+  <div class="panel">
+    <p>本地存储 key <code>checkin.v1</code>，其中包含计划、打卡记录与设置；备份内容就是它的一个精简副本（去掉只属于设备的设置字段）。</p>
+<pre class="schema">{
+  <span class="key">"plans"</span>: [
+    { <span class="key">"id"</span>: <span class="str">"p_1a2b"</span>, <span class="key">"name"</span>: <span class="str">"阅读 20 分钟"</span>, <span class="key">"emoji"</span>: <span class="str">"📖"</span>,
+      <span class="key">"color"</span>: <span class="str">"#23C580"</span>, <span class="key">"repeat"</span>: <span class="str">"daily"</span>, <span class="key">"createdAt"</span>: <span class="str">"2026-11-01"</span>,
+      <span class="key">"archived"</span>: false }
+  ],
+  <span class="key">"checkins"</span>: { <span class="str">"p_1a2b"</span>: [<span class="str">"2026-12-26"</span>, <span class="str">"2026-12-27"</span>] },   <span style="color:#6D8A7C">// 计划 id → 已完成日期列表</span>
+  <span class="key">"settings"</span>: { <span class="key">"backupEmail"</span>: <span class="str">"me@example.com"</span>, <span class="key">"lastBackupAt"</span>: <span class="str">"2026-12-27T21:40:00+08:00"</span>,
+               <span class="key">"showCountdown"</span>: true, <span class="key">"countdownBg"</span>: <span class="str">"#182C23"</span> }   <span style="color:#6D8A7C">// 倒计时卡片背景色</span>
+}</pre>
+    <p style="margin-top:14px;"><b>备份载荷</b>（编解码前的明文）：<code>{ v: 1, at: "2026-12-27T21:40:00+08:00", plans: [...], checkins: {...} }</code>；<b>备份码</b>：<code>RJ1:</code> + base64url(deflateRaw(utf8(JSON)))。<b>合并导入规则</b>：计划按 id 互补（同名不重复建），打卡按"计划 id + 日期"取并集。月历状态（✓ / 绿点 / 数字）始终由 checkins 即时计算，不单独存储。</p>
+  </div>
+
+  <!-- 落地步骤 -->
+  <h2 class="sec">落地步骤（确认后开始）</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li><b>搭工程骨架</b>：Vite + TypeScript + PWA 插件 + ESLint/Prettier/Vitest，按上面的目录建好，初始化 Git。</li>
+      <li><b>实现核心逻辑</b>：store 持久化、日期与月历、连续天数统计、倒计时计算；先写 Vitest 单测跑绿。</li>
+      <li><b>实现 6 个页面与交互</b>：今天（倒计时 + 月历 + 今日打卡）→ 计划列表 → 计划详情 → 新建计划 → 我的 → 数据恢复；视觉严格对齐本次样图。</li>
+      <li><b>实现备份模块</b>：备份码编解码（RJ1/RJ0 + 校验）、mailto 草稿与一键恢复链接生成、复制/导出 .json、恢复页粘贴/文件解析、覆盖与合并导入、备份提醒。</li>
+      <li><b>本地验证</b>：电脑浏览器全流程走查 + 截图对比设计稿；单测覆盖备份往返与跨年日期。</li>
+      <li><b>写开源文档</b>：README（截图 / 功能 / 部署 / 安装到 iPhone 步骤）、LICENSE、docs/BACKUP.md、Actions 部署工作流。</li>
+      <li><b>发布</b>：推到你的 GitHub 仓库 → 开启 Pages → 自动得到 HTTPS 链接 → iPhone Safari 打开并「添加到主屏幕」。</li>
+    </ol>
+  </div>
+
+  <div class="foot">打卡日历 · 设计方案 V2.1 · 2026.12.27 · 所有界面图为真实渲染稿，可放大查看</div>
+</div>
+</body>
+</html>

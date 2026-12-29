@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>06 数据恢复</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#14231B"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#14231B"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#14231B"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#14231B"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><circle cx="8" cy="9.6" r="1.4" fill="#14231B"/><path d="M3.9 6.3a5.9 5.9 0 0 1 8.2 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M1.3 3.7a9.6 9.6 0 0 1 13.4 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.4" height="10.8" rx="3.4" stroke="#14231B" stroke-opacity=".38" stroke-width="1.1" fill="none"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="#14231B"/><path d="M23.6 4.2c1.1.4 1.6 1 1.6 1.8s-.5 1.4-1.6 1.8V4.2z" fill="#14231B" fill-opacity=".38"/></svg>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <div class="nav-circle">‹</div>
+    <div class="nb-title">数据恢复</div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="restore-hint">把备份邮件里的「备份码」粘贴到下面，或直接点开邮件里的一键恢复链接</div>
+
+  <div class="paste-box">
+    <div class="pb-top">
+      <span class="pb-tag">✓ 已从剪贴板粘贴</span>
+      <span class="pb-clear">清空</span>
+    </div>
+    <div class="paste-code">
+      RJ1:eJzN7X1n9kQ2sV0v8bP3tK1mQx7Yw4cH5rA2dF9gL0nZ6uE3jT8iO1pS4aX7bN2yC5vM9qW0zR6hJ3kD8fG1sL4eU7tY2xB5nC8vP0mQ9wA3rK6dS1gH4jZ7lN2yE5bV8cX0pR3fT6uM9oW2kA5dJ8sG1hL4zC7vB0nP3rY6xQ9mE2tK5wD8fH1jS4aV7cL0bN3xZ6pM9eR2uT5yW8kG1dA4sJ7oQ0mC3vB6nX9fH2jZ5wL8cE1rP4tI7yD0sM3qK6gN9xV2bZ5jC8fW1aH4eT7lP0uR3yD6mS9kX2vB5nJ8cG1fQ4dW7zL0tA3eH6yP9rM2sK5vN8bX1jC4fZ7wQ0gD3nL6cE9uT2aY5mR8kS1hV4pJ7xW0
+      <span class="dim">… 共 862 个字符</span>
+    </div>
+  </div>
+
+  <div class="paste-actions">
+    <div class="btn-ghost">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="3" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4H6.5A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      重新粘贴
+    </div>
+    <div class="btn-ghost">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 3H7a2.5 2.5 0 0 0-2.5 2.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 3v6.5h6.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      选择 .json 文件
+    </div>
+  </div>
+
+  <div class="preview-card">
+    <div class="pv-head">
+      <span class="pv-check">✓</span>
+      <span class="pv-title">识别到 1 份有效备份</span>
+      <span class="pv-ok">校验通过</span>
+    </div>
+    <div class="pv-grid">
+      <div><b>12-27 21:40</b><span>备份时间</span></div>
+      <div><b>3 · 42</b><span>计划 / 记录</span></div>
+      <div><b>12-01 ~ 12-27</b><span>日期范围</span></div>
+    </div>
+  </div>
+
+  <div class="mode-label">导入方式</div>
+  <div class="seg">
+    <div class="on">覆盖导入</div>
+    <div>合并导入</div>
+  </div>
+  <div class="mode-hint">覆盖导入：清空本机现有数据，完全还原为备份内容。<br>合并导入：保留本机数据，重复的打卡自动去重。</div>
+
+  <div class="restore-cta">恢复数据（42 条记录）</div>
+  <div class="restore-file">或 <em>从 .json 文件恢复</em></div>
+</body>
+</html>

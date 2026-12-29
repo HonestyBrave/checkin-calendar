@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>08 倒计时背景</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#14231B"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#14231B"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#14231B"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#14231B"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><circle cx="8" cy="9.6" r="1.4" fill="#14231B"/><path d="M3.9 6.3a5.9 5.9 0 0 1 8.2 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M1.3 3.7a9.6 9.6 0 0 1 13.4 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.4" height="10.8" rx="3.4" stroke="#14231B" stroke-opacity=".38" stroke-width="1.1" fill="none"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="#14231B"/><path d="M23.6 4.2c1.1.4 1.6 1 1.6 1.8s-.5 1.4-1.6 1.8V4.2z" fill="#14231B" fill-opacity=".38"/></svg>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <div class="nav-circle">‹</div>
+    <div class="nb-title">倒计时背景</div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="pv-label"><b>实时预览</b><span>文字与进度条自动适配</span></div>
+  <div class="pv-zoom">
+    <div class="countdown">
+      <div class="cd-left">
+        <div class="cd-label">距离今天结束</div>
+        <div class="cd-bar"><i></i></div>
+        <div class="cd-foot">今天已过 52% · 还剩 48%</div>
+      </div>
+      <div class="cd-right">
+        <div class="cd-time">11:28:36</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-sec"><b>选择背景色</b><span>恢复默认</span></div>
+  <div class="bg-grid">
+    <div class="bg-opt on">
+      <i style="background:linear-gradient(132deg,#182C23,#0D3B2A)"></i>
+      <span>墨绿</span>
+    </div>
+    <div class="bg-opt">
+      <i style="background:linear-gradient(132deg,#16263F,#0E3A5C)"></i>
+      <span>深海蓝</span>
+    </div>
+    <div class="bg-opt">
+      <i style="background:linear-gradient(132deg,#1C1F23,#2B3037)"></i>
+      <span>曜石黑</span>
+    </div>
+    <div class="bg-opt">
+      <i style="background:linear-gradient(132deg,#261E44,#3C2B6E)"></i>
+      <span>暗夜紫</span>
+    </div>
+    <div class="bg-opt">
+      <i style="background:linear-gradient(132deg,#2E2118,#4A3323)"></i>
+      <span>暖咖</span>
+    </div>
+    <div class="bg-opt">
+      <i style="background:linear-gradient(132deg,#361821,#5A2434)"></i>
+      <span>酒红</span>
+    </div>
+  </div>
+
+  <div class="pg-card" style="margin:16px 18px 0; padding:12px 14px; display:flex; align-items:center; gap:12px;">
+    <i class="rainbow"></i>
+    <div class="lr-body">
+      <div class="lr-title">自定义颜色</div>
+      <div class="lr-sub">任意取色，自动适配文字与进度条</div>
+    </div>
+    <span class="hex-chip">#2B2F5E</span>
+  </div>
+  <div class="bg-tip">背景色只影响首页的倒计时卡片，进度条始终"已过为空、未过填色"。</div>
+
+  <div class="cta">完成</div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>02 我的计划</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+  .header { display: flex; align-items: flex-start; justify-content: space-between; }
+  .add-btn {
+    width: 38px; height: 38px; border-radius: 50%; margin-top: 4px;
+    background: linear-gradient(135deg, #2FD48C, #12A863);
+    color: #fff; font-size: 24px; font-weight: 500; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(18, 168, 99, .3);
+  }
+</style>
+</head>
+<body>
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#14231B"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#14231B"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#14231B"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#14231B"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><circle cx="8" cy="9.6" r="1.4" fill="#14231B"/><path d="M3.9 6.3a5.9 5.9 0 0 1 8.2 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M1.3 3.7a9.6 9.6 0 0 1 13.4 0" stroke="#14231B" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.4" height="10.8" rx="3.4" stroke="#14231B" stroke-opacity=".38" stroke-width="1.1" fill="none"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="2" fill="#14231B"/><path d="M23.6 4.2c1.1.4 1.6 1 1.6 1.8s-.5 1.4-1.6 1.8V4.2z" fill="#14231B" fill-opacity=".38"/></svg>
+    </div>
+  </div>
+
+  <div class="header">
+    <div>
+      <div class="date-label">3 个计划 · 今日完成 1 项</div>
+      <div class="title">我的计划</div>
+    </div>
+    <div class="add-btn">+</div>
+  </div>
+
+  <!-- 计划 1 -->
+  <div class="plan-card">
+    <div class="plan-top">
+      <div class="plan-emoji" style="background:#EAF9F0">📖</div>
+      <div class="plan-info">
+        <div class="plan-name">阅读 20 分钟</div>
+        <div class="plan-sub">连续 <b>12 天</b> · 本月 17 天</div>
+      </div>
+      <div class="chev">›</div>
+    </div>
+    <div class="week-row">
+      <div class="wd on"><i>✓</i><span>一</span></div>
+      <div class="wd on"><i>✓</i><span>二</span></div>
+      <div class="wd on"><i>✓</i><span>三</span></div>
+      <div class="wd on"><i>✓</i><span>四</span></div>
+      <div class="wd on"><i>✓</i><span>五</span></div>
+      <div class="wd on"><i>✓</i><span>六</span></div>
+      <div class="wd on"><i>✓</i><span>日</span></div>
+    </div>
+  </div>
+
+  <!-- 计划 2 -->
+  <div class="plan-card">
+    <div class="plan-top">
+      <div class="plan-emoji" style="background:#EDF6FB">💧</div>
+      <div class="plan-info">
+        <div class="plan-name">喝够 8 杯水</div>
+        <div class="plan-sub">连续 <b>3 天</b> · 本月 9 天</div>
+      </div>
+      <div class="chev">›</div>
+    </div>
+    <div class="week-row">
+      <div class="wd on"><i>✓</i><span>一</span></div>
+      <div class="wd on"><i>✓</i><span>二</span></div>
+      <div class="wd"><i></i><span>三</span></div>
+      <div class="wd on"><i>✓</i><span>四</span></div>
+      <div class="wd"><i></i><span>五</span></div>
+      <div class="wd on"><i>✓</i><span>六</span></div>
+      <div class="wd now"><i></i><span>日</span></div>
+    </div>
+  </div>
+
+  <!-- 计划 3 -->
+  <div class="plan-card">
+    <div class="plan-top">
+      <div class="plan-emoji" style="background:#FFF4E8">🏃</div>
+      <div class="plan-info">
+        <div class="plan-name">晨跑 2 公里</div>
+        <div class="plan-sub">连续 <b>1 天</b> · 本月 5 天</div>
+      </div>
+      <div class="chev">›</div>
+    </div>
+    <div class="week-row">
+      <div class="wd"><i></i><span>一</span></div>
+      <div class="wd on"><i>✓</i><span>二</span></div>
+      <div class="wd"><i></i><span>三</span></div>
+      <div class="wd"><i></i><span>四</span></div>
+      <div class="wd"><i></i><span>五</span></div>
+      <div class="wd on"><i>✓</i><span>六</span></div>
+      <div class="wd now"><i></i><span>日</span></div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab">
+      <div class="ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3.2" y="4.8" width="17.6" height="16" rx="4.2" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9.6h17" stroke="currentColor" stroke-width="1.9"/><path d="M8 2.8v3.4M16 2.8v3.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.6 14.6l2.2 2.2 4.4-4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span>今天</span>
+    </div>
+    <div class="tab active">
+      <div class="ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.6" cy="6.5" r="1.5" fill="currentColor"/><circle cx="4.6" cy="12" r="1.5" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.5" fill="currentColor"/></svg>
+      </div>
+      <span>计划</span>
+    </div>
+    <div class="tab">
+      <div class="ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.9v2.3M12 18.8v2.3M2.9 12h2.3M18.8 12h2.3M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </div>
+      <span>我的</span>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</body>
+</html>
