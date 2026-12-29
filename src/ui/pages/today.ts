@@ -1,8 +1,9 @@
-import { WEEKDAY_CN, formatCN, formatMonth, fromDateStr, monthGrid, todayStr } from '../../core/date';
+import { WEEKDAY_CN, addDays, formatCN, formatMonth, fromDateStr, monthGrid, todayStr } from '../../core/date';
 import { countdownStyle, dayProgress, formatCountdown, secondsLeft } from '../../core/countdown';
 import {
   daySummary,
   isDone,
+  missedForDate,
   monthDoneDays,
   overallStreak,
   planStreak,
@@ -12,6 +13,7 @@ import {
 import { appData } from '../state';
 import { tabbarHtml } from '../components/tabbar';
 import { showToast } from '../components/toast';
+import { openDaySheet } from '../components/daySheet';
 import { esc, monthShift, tintBg } from '../dom';
 import type { AppContext, Cleanup } from './types';
 
@@ -42,15 +44,19 @@ export function mountToday(root: HTMLElement, ctx: AppContext): Cleanup {
       const num = fromDateStr(dateStr).getDate();
       const s = daySummary(appData, dateStr);
       const isToday = dateStr === today;
+      const pastDate = dateStr < today;
+      const clickable = dateStr <= today;
       const cls: string[] = ['cell'];
       if (isToday) cls.push('today');
+      if (clickable) cls.push('tappable');
+      const attrs = clickable ? ` data-date="${dateStr}" role="button" tabindex="0"` : '';
       if (s.allDone) {
         cls.push('done');
-        return `<div class="${cls.join(' ')}"><div class="num">✓</div></div>`;
+        return `<div class="${cls.join(' ')}"${attrs}><div class="num">✓</div></div>`;
       }
       if (s.partial) cls.push('partial');
-      if (!isToday) cls.push(dateStr < today ? 'past' : 'muted');
-      return `<div class="${cls.join(' ')}"><div class="num">${num}</div>${s.partial ? '<i class="dot"></i>' : ''}</div>`;
+      if (!isToday) cls.push(pastDate ? 'past' : 'muted');
+      return `<div class="${cls.join(' ')}"${attrs}><div class="num">${num}</div>${s.partial ? '<i class="dot"></i>' : ''}</div>`;
     }).join('');
 
     const doneDays = monthDoneDays(appData, viewYear, viewMonth);
@@ -68,8 +74,26 @@ export function mountToday(root: HTMLElement, ctx: AppContext): Cleanup {
         <span><i class="g">✓</i> 已完成</span>
         <span><i style="color:#35C98A">●</i> 部分完成</span>
         <span><i style="color:#8D9C94">7</i> 未完成 / 未来</span>
+        <span>点过去日期可补卡</span>
       </div>
     </div>`;
+  }
+
+  /** 昨天有应打卡但没打卡的计划时，显示「去补卡」入口 */
+  function missedBarHtml(): string {
+    const yesterday = addDays(today, -1);
+    const missed = missedForDate(appData, yesterday);
+    if (missed.length === 0) return '';
+    const names = missed.map((p) => p.name).join('、');
+    return `
+    <button class="miss-bar" type="button" data-action="backfill-yesterday">
+      <span class="mb-ico">📌</span>
+      <span class="mb-body">
+        <b>昨天有 ${missed.length} 项忘记打卡</b>
+        <small>${esc(names)}</small>
+      </span>
+      <span class="mb-go">去补卡</span>
+    </button>`;
   }
 
   function tasksHtml(): string {
@@ -146,6 +170,7 @@ export function mountToday(root: HTMLElement, ctx: AppContext): Cleanup {
       </div>
       ${appData.settings.showCountdown ? countdownHtml(now, appData.settings.countdownBg) : ''}
       ${calendarHtml()}
+      ${missedBarHtml()}
       ${tasksHtml()}
     </div>
     ${tabbarHtml('today')}`;
@@ -197,6 +222,32 @@ export function mountToday(root: HTMLElement, ctx: AppContext): Cleanup {
     });
     root.querySelector('[data-action="empty-new"]')?.addEventListener('click', () => ctx.navigate('#/new'));
     root.querySelector('[data-action="empty-plans"]')?.addEventListener('click', () => ctx.navigate('#/plans'));
+
+    // 点击月历上的今天 / 过去日期，打开当天补卡弹层
+    root.querySelectorAll<HTMLElement>('.month-card .grid [data-date]').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        const dateStr = cell.dataset.date;
+        if (!dateStr || dateStr > today) return;
+        openDaySheet({
+          dateStr,
+          today,
+          onChange: () => {
+            ctx.save();
+            paint();
+          },
+        });
+      });
+    });
+    root.querySelector('[data-action="backfill-yesterday"]')?.addEventListener('click', () => {
+      openDaySheet({
+        dateStr: addDays(today, -1),
+        today,
+        onChange: () => {
+          ctx.save();
+          paint();
+        },
+      });
+    });
 
     root.querySelectorAll<HTMLButtonElement>('.task[data-plan-id]').forEach((btn) => {
       btn.addEventListener('click', () => {

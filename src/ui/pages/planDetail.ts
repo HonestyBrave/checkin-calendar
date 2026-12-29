@@ -1,4 +1,4 @@
-import { WEEKDAY_CN, formatMonth, fromDateStr, monthGrid, todayStr } from '../../core/date';
+import { WEEKDAY_CN, formatMonth, formatShortDate, fromDateStr, monthGrid, todayStr } from '../../core/date';
 import {
   isScheduled,
   planMonthCount,
@@ -33,16 +33,19 @@ export function mountPlanDetail(root: HTMLElement, ctx: AppContext, params: Plan
         if (!dateStr) return '<div class="cell muted"></div>';
         const num = fromDateStr(dateStr).getDate();
         const isToday = dateStr === today;
-        const canToggle = isToday && isScheduled(plan, today);
-        const toggleCls = canToggle ? ' tappable' : '';
-        const toggleAttr = canToggle ? ' data-action="toggle-today"' : '';
-        if (dates.has(dateStr)) {
-          return `<div class="cell${isToday ? ' today' : ''} done${toggleCls}"${toggleAttr}><div class="num">✓</div></div>`;
+        const done = dates.has(dateStr);
+        // 今天或过去：当天应打卡（或已有打卡记录）可点击打卡 / 补卡 / 取消
+        const canToggle = dateStr <= today && (isScheduled(plan, dateStr) || done);
+        const cls = ['cell'];
+        if (isToday) cls.push('today');
+        if (canToggle) cls.push('tappable');
+        if (done) cls.push('done');
+        else if (!isToday) cls.push(dateStr < today ? 'past' : 'muted');
+        const attrs = canToggle ? ` data-date="${dateStr}" role="button" tabindex="0"` : '';
+        if (done) {
+          return `<div class="${cls.join(' ')}"${attrs}><div class="num">✓</div></div>`;
         }
-        if (isToday) {
-          return `<div class="cell today${toggleCls}"${toggleAttr}><div class="num">${num}</div></div>`;
-        }
-        return `<div class="cell ${dateStr < today ? 'past' : 'muted'}"><div class="num">${num}</div></div>`;
+        return `<div class="${cls.join(' ')}"${attrs}><div class="num">${num}</div></div>`;
       })
       .join('');
 
@@ -64,10 +67,7 @@ export function mountPlanDetail(root: HTMLElement, ctx: AppContext, params: Plan
     const streak = planStreak(plan, appData.checkins, today);
     const monthCount = planMonthCount(plan, appData.checkins, d.getFullYear(), d.getMonth() + 1);
     const total = planTotalCount(plan, appData.checkins);
-    const canToggle = isScheduled(plan, today);
-    const note = canToggle
-      ? '绿色 ✓ 表示当天已完成打卡 · 点击今天可取消打卡'
-      : '绿色 ✓ 表示当天已完成打卡 · 今天不需要打卡';
+    const note = '绿色 ✓ 表示当天已完成打卡 · 点击今天或过去日期可打卡 / 补卡';
 
     return `
     <div class="page">
@@ -110,11 +110,16 @@ export function mountPlanDetail(root: HTMLElement, ctx: AppContext, params: Plan
       viewMonth = s.month;
       paint();
     });
-    root.querySelector('[data-action="toggle-today"]')?.addEventListener('click', () => {
-      const done = toggleCheckin(appData, plan.id, today);
-      ctx.save();
-      paint();
-      showToast(done ? '今日已打卡' : '已取消今日打卡');
+    root.querySelectorAll<HTMLElement>('.detail-cal .grid [data-date]').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        const dateStr = cell.dataset.date;
+        if (!dateStr || dateStr > today) return;
+        const done = toggleCheckin(appData, plan.id, dateStr);
+        ctx.save();
+        paint();
+        if (dateStr === today) showToast(done ? '今日已打卡' : '已取消今日打卡');
+        else showToast(done ? `已补卡 ${formatShortDate(dateStr)}` : `已取消 ${formatShortDate(dateStr)} 打卡`);
+      });
     });
   }
 

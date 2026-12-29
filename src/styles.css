@@ -151,7 +151,8 @@ a {
   border: 2px solid #17B871; color: #0E7A4B; font-weight: 800;
   background: #F1FBF5;
 }
-.cell.today.tappable { cursor: pointer; }
+.cell.tappable { cursor: pointer; }
+.cell.tappable:active .num { transform: scale(.9); }
 .legend {
   display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px;
   padding-top: 6px; font-size: 10px; color: #93A29A;
@@ -697,6 +698,57 @@ a {
   backdrop-filter: blur(8px);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ============ 漏打卡提醒 ============ */
+.miss-bar {
+  width: calc(100% - 36px); margin: 12px 18px 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; text-align: left;
+  background: #FFF8EA; border: 1px solid #FFE5B8; border-radius: 18px;
+  box-shadow: 0 6px 16px rgba(160, 110, 20, .06);
+  transition: transform .12s ease;
+}
+.miss-bar:active { transform: scale(.985); }
+.miss-bar .mb-ico { font-size: 17px; flex-shrink: 0; }
+.miss-bar .mb-body { flex: 1; min-width: 0; }
+.miss-bar .mb-body b { display: block; font-size: 13px; font-weight: 700; color: #8A5A12; }
+.miss-bar .mb-body small {
+  display: block; font-size: 11px; color: #B08440; margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.miss-bar .mb-go {
+  flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #2FD48C, #12A863);
+  border-radius: 999px; padding: 6px 12px;
+}
+
+/* ============ 补卡底部弹层 ============ */
+.sheet-mask {
+  position: fixed; inset: 0; z-index: 65;
+  background: rgba(10, 22, 16, .46);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn .16s ease;
+}
+.sheet-card {
+  width: 100%; max-width: 430px; max-height: 76vh; overflow-y: auto;
+  background: #F6FAF8; border-radius: 26px 26px 0 0;
+  padding: 10px 0 calc(16px + var(--safe-bottom));
+  box-shadow: 0 -12px 36px rgba(10, 30, 20, .18);
+  animation: sheetUp .2s ease;
+}
+.sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: #D8E4DD; margin: 0 auto 10px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 4px; }
+.sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+.sheet-done {
+  font-size: 12px; font-weight: 700; color: #12864E;
+  background: #E7F7EE; border-radius: 999px; padding: 6px 13px;
+}
+.sheet-sub { padding: 0 20px 12px; font-size: 12px; color: #7C8A82; }
+.sheet-list { padding: 0 18px; }
+.sheet-list .task { width: 100%; margin: 0 0 8px; }
+.sheet-empty { text-align: center; padding: 20px 20px 16px; color: #93A29A; font-size: 13px; }
+.sheet-empty .se-ico { font-size: 30px; margin-bottom: 6px; }
+@keyframes sheetUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }

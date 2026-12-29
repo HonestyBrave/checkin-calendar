@@ -39,6 +39,11 @@ export function isDone(data: AppData, planId: string, dateStr: string): boolean 
   return (data.checkins[planId] ?? []).includes(dateStr);
 }
 
+/** 某天应打卡但还没打卡的活跃计划（用于漏打卡提醒 / 补卡） */
+export function missedForDate(data: AppData, dateStr: string): Plan[] {
+  return plansForDate(data, dateStr).filter((p) => !isDone(data, p.id, dateStr));
+}
+
 /** 从今天（或昨天）往回数，该计划连续完成了多少个应打卡日 */
 export function planStreak(plan: Plan, checkins: Record<string, string[]>, today: string): number {
   const done = new Set(checkins[plan.id] ?? []);

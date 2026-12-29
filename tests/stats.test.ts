@@ -4,6 +4,7 @@ import {
   daySummary,
   isDone,
   isScheduled,
+  missedForDate,
   monthDoneDays,
   overallStreak,
   planMonthCount,
@@ -185,5 +186,29 @@ describe('weekStatus / repeatLabel', () => {
     expect(repeatLabel(plan('b', { type: 'workdays' }))).toBe('工作日');
     expect(repeatLabel(plan('c', { type: 'custom', days: [1, 3, 5] }))).toBe('每周一、三、五');
     expect(repeatLabel(plan('d', { type: 'custom', days: [1, 2, 3, 4, 5, 6, 7] }))).toBe('每天');
+  });
+});
+
+describe('补卡', () => {
+  it('missedForDate 只包含当天应打卡且未完成的活跃计划', () => {
+    const daily = plan('a');
+    const work = plan('w', { type: 'workdays' });
+    const archived: Plan = { ...plan('x'), archived: true };
+    const late = plan('late', { type: 'daily' }, '2026-12-27');
+    const d = data([daily, work, archived, late], { a: ['2026-12-26'] });
+    // 2026-12-26 周六：work 不用打卡，late 还没创建，archived 不算，daily 已打卡
+    expect(missedForDate(d, '2026-12-26')).toEqual([]);
+    // 2026-12-27 周日：daily 与 late 应打卡且未完成
+    expect(missedForDate(d, '2026-12-27').map((p) => p.id)).toEqual(['a', 'late']);
+  });
+
+  it('补卡过去日期可恢复连续天数，取消后断开', () => {
+    const p = plan('a');
+    const d = data([p], { a: ['2026-12-25'] });
+    expect(planStreak(p, d.checkins, '2026-12-26')).toBe(1);
+    expect(toggleCheckin(d, 'a', '2026-12-26')).toBe(true);
+    expect(planStreak(p, d.checkins, '2026-12-26')).toBe(2);
+    expect(toggleCheckin(d, 'a', '2026-12-26')).toBe(false);
+    expect(planStreak(p, d.checkins, '2026-12-26')).toBe(1);
   });
 });
