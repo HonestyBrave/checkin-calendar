@@ -1,5 +1,5 @@
 import { formatCN } from '../../core/date';
-import { isDone, plansForDate, repeatLabel, toggleCheckin } from '../../core/stats';
+import { isDone, plansForBackfill, repeatLabel, toggleCheckin } from '../../core/stats';
 import { appData } from '../state';
 import { esc, tintBg } from '../dom';
 import { showToast } from './toast';
@@ -31,12 +31,12 @@ export function openDaySheet(opts: DaySheetOptions): void {
   };
 
   const render = (): void => {
-    const plans = plansForDate(appData, dateStr);
+    const plans = plansForBackfill(appData, dateStr);
     const doneCount = plans.filter((p) => isDone(appData, p.id, dateStr)).length;
 
     let listHtml: string;
     if (plans.length === 0) {
-      listHtml = `<div class="sheet-empty"><div class="se-ico">🌿</div>${isToday ? '今天' : '这天'}没有需要打卡的计划</div>`;
+      listHtml = `<div class="sheet-empty"><div class="se-ico">🌿</div>${isToday ? '今天' : '这天'}没有需要打卡的计划<br><small>按计划重复规则（每天 / 工作日 / 自定义周几）判断</small></div>`;
     } else {
       listHtml = plans
         .map((p) => {

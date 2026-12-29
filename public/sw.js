@@ -1,5 +1,5 @@
 /* 打卡日历 Service Worker：离线缓存应用外壳与运行时资源 */
-const CACHE = 'checkin-v4';
+const CACHE = 'checkin-v5';
 const SHELL = [
   './',
   './index.html',

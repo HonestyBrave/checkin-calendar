@@ -12,10 +12,8 @@ export function planCreatedDate(plan: Plan): string | null {
   return toDateStr(d);
 }
 
-/** 该计划在某天是否应该打卡（忽略 archived） */
-export function isScheduled(plan: Plan, dateStr: string): boolean {
-  const created = planCreatedDate(plan);
-  if (created && dateStr < created) return false;
+/** 只看重复规则是否匹配该日期（忽略 archived 与计划创建日，用于补卡） */
+export function matchesRepeat(plan: Plan, dateStr: string): boolean {
   switch (plan.repeat.type) {
     case 'daily':
       return true;
@@ -30,9 +28,21 @@ export function isScheduled(plan: Plan, dateStr: string): boolean {
   }
 }
 
+/** 该计划在某天是否应该打卡（忽略 archived，且不早于计划创建日） */
+export function isScheduled(plan: Plan, dateStr: string): boolean {
+  const created = planCreatedDate(plan);
+  if (created && dateStr < created) return false;
+  return matchesRepeat(plan, dateStr);
+}
+
 /** 当天需要打卡的活跃计划 */
 export function plansForDate(data: AppData, dateStr: string): Plan[] {
   return data.plans.filter((p) => !p.archived && isScheduled(p, dateStr));
+}
+
+/** 按重复规则列出活跃计划，不限计划创建日（任意过去日期都可补卡 / 月历完成判断） */
+export function plansForBackfill(data: AppData, dateStr: string): Plan[] {
+  return data.plans.filter((p) => !p.archived && matchesRepeat(p, dateStr));
 }
 
 export function isDone(data: AppData, planId: string, dateStr: string): boolean {
@@ -47,13 +57,13 @@ export function missedForDate(data: AppData, dateStr: string): Plan[] {
 /** 从今天（或昨天）往回数，该计划连续完成了多少个应打卡日 */
 export function planStreak(plan: Plan, checkins: Record<string, string[]>, today: string): number {
   const done = new Set(checkins[plan.id] ?? []);
-  const created = planCreatedDate(plan);
   let cursor = today;
-  if (isScheduled(plan, today) && !done.has(today)) cursor = addDays(today, -1);
+  // 今天应打卡但未完成时，连续从昨天开始数；否则今天若已打卡则计入
+  if (matchesRepeat(plan, today) && !done.has(today)) cursor = addDays(today, -1);
   let count = 0;
+  // 不设创建日边界：补卡到计划创建日之前时，连续天数照常延续
   for (let i = 0; i < 3660; i++) {
-    if (created && cursor < created) break;
-    if (isScheduled(plan, cursor)) {
+    if (matchesRepeat(plan, cursor)) {
       if (!done.has(cursor)) break;
       count++;
     }
@@ -88,9 +98,14 @@ export interface DaySummary {
   partial: boolean;
 }
 
-/** 某天整体完成情况（只统计当天应打卡的活跃计划） */
+/**
+ * 某天整体完成情况：按重复规则统计"当天已存在的计划"，以及创建日晚于该天但当天已补卡的计划；
+ * 这样补卡到计划创建日之前时，月历也能显示完成，而当天新建的计划不会拖累历史日期的完成状态。
+ */
 export function daySummary(data: AppData, dateStr: string): DaySummary {
-  const plans = plansForDate(data, dateStr);
+  const plans = plansForBackfill(data, dateStr).filter(
+    (p) => isScheduled(p, dateStr) || isDone(data, p.id, dateStr),
+  );
   let done = 0;
   for (const p of plans) {
     if (isDone(data, p.id, dateStr)) done++;

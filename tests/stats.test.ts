@@ -11,6 +11,7 @@ import {
   planStreak,
   planTotalCount,
   plansForDate,
+  plansForBackfill,
   removePlan,
   repeatLabel,
   toggleCheckin,
@@ -51,6 +52,21 @@ describe('isScheduled', () => {
     const result = plansForDate(data([plan('a'), archived]), '2026-12-27');
     expect(result.map((p) => p.id)).toEqual(['a']);
   });
+
+  it('plansForBackfill 不限计划创建日，按重复规则列出活跃计划', () => {
+    const d = data([
+      plan('a', { type: 'daily' }, '2026-12-10'),
+      { ...plan('b', { type: 'daily' }), archived: true },
+      plan('c', { type: 'workdays' }, '2026-12-10'),
+      plan('w', { type: 'custom', days: [1] }, '2026-12-10'),
+    ]);
+    // 12-03（周四）早于所有计划创建日：daily + workdays 列出
+    expect(plansForBackfill(d, '2026-12-03').map((p) => p.id)).toEqual(['a', 'c']);
+    // 12-05 周六：只有 daily
+    expect(plansForBackfill(d, '2026-12-05').map((p) => p.id)).toEqual(['a']);
+    // 12-07 周一：周一自定义计划也列出（虽早于创建日）
+    expect(plansForBackfill(d, '2026-12-07').map((p) => p.id)).toEqual(['a', 'c', 'w']);
+  });
 });
 
 describe('planStreak', () => {
@@ -77,9 +93,12 @@ describe('planStreak', () => {
     expect(planStreak(p, { b: ['2026-12-24', '2026-12-25'] }, '2026-12-27')).toBe(2);
   });
 
-  it('新计划当天未打卡时连续为 0，不追溯创建前', () => {
+  it('补卡到创建日之前也计入连续天数', () => {
     const p = plan('a', { type: 'daily' }, '2026-12-27');
-    expect(planStreak(p, { a: ['2026-12-26'] }, '2026-12-27')).toBe(0);
+    // 12-27 当天未打卡，但 12-26 补了卡 → 从昨天往回数 1 天
+    expect(planStreak(p, { a: ['2026-12-26'] }, '2026-12-27')).toBe(1);
+    // 12-27 和补的 12-26、12-25 连上则连续 3 天（跨过创建日）
+    expect(planStreak(p, { a: ['2026-12-25', '2026-12-26', '2026-12-27'] }, '2026-12-27')).toBe(3);
   });
 
   it('自定义重复只数应打卡日', () => {
@@ -129,6 +148,19 @@ describe('当日状态', () => {
     const work = plan('w', { type: 'workdays' });
     const d = data([work]);
     expect(daySummary(d, '2026-12-26').scheduled).toBe(0); // 周六
+  });
+
+  it('补卡到创建日之前：补了才计入当天完成，新计划不拖累历史日期', () => {
+    const d = data([plan('a', { type: 'daily' }, '2026-12-20'), plan('n', { type: 'daily' }, '2026-12-27')]);
+    // 12-10 早于所有计划创建日：无计划 → 未安排
+    expect(daySummary(d, '2026-12-10')).toEqual({ scheduled: 0, done: 0, allDone: false, partial: false });
+    // 给 a 补卡 12-10 后：只统计被补卡的 a → 当天变为全部完成
+    d.checkins.a = ['2026-12-10'];
+    expect(daySummary(d, '2026-12-10')).toEqual({ scheduled: 1, done: 1, allDone: true, partial: false });
+    // 12-26：a 已存在，n 当天才创建不算；a 未打卡 → partial 之外为未完成
+    expect(daySummary(d, '2026-12-26')).toEqual({ scheduled: 1, done: 0, allDone: false, partial: false });
+    d.checkins.a.push('2026-12-26');
+    expect(daySummary(d, '2026-12-26')).toEqual({ scheduled: 1, done: 1, allDone: true, partial: false });
   });
 
   it('monthDoneDays 统计当月全部完成的天数', () => {

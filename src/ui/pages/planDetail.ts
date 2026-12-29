@@ -1,6 +1,6 @@
 import { WEEKDAY_CN, formatMonth, formatShortDate, fromDateStr, monthGrid, todayStr } from '../../core/date';
 import {
-  isScheduled,
+  matchesRepeat,
   planMonthCount,
   planStreak,
   planTotalCount,
@@ -34,8 +34,8 @@ export function mountPlanDetail(root: HTMLElement, ctx: AppContext, params: Plan
         const num = fromDateStr(dateStr).getDate();
         const isToday = dateStr === today;
         const done = dates.has(dateStr);
-        // 今天或过去：当天应打卡（或已有打卡记录）可点击打卡 / 补卡 / 取消
-        const canToggle = dateStr <= today && (isScheduled(plan, dateStr) || done);
+        // 今天或过去：重复规则匹配当天（或已有打卡记录）即可点击打卡 / 补卡 / 取消，不限计划创建日
+        const canToggle = dateStr <= today && (matchesRepeat(plan, dateStr) || done);
         const cls = ['cell'];
         if (isToday) cls.push('today');
         if (canToggle) cls.push('tappable');
